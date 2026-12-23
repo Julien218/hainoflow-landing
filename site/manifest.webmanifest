@@ -1,0 +1,10 @@
+{
+  "name": "HainoFlow by JS-Innov.IA",
+  "short_name": "HainoFlow",
+  "description": "La facturation belge simple, fluide et humaine.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050E26",
+  "theme_color": "#050E26",
+  "icons": [{ "src": "/brand/hainoflow-logo.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any maskable" }]
+}
