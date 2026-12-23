@@ -1,0 +1,9 @@
+[Unit]
+Description=Vérifie HainoFlow sur GitHub toutes les 5 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target
