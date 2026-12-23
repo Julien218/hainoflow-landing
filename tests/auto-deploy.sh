@@ -9,14 +9,18 @@ cat > "$R/bin/git" <<X
 X
 cat > "$R/bin/docker" <<X
 #!/bin/bash
-echo "\$*" >> "$R/log"; [ "\$1" = build ] && [ "\$MODE" = build ] && exit 1; exit 0
+echo "\$*" >> "$R/log"; [ "\$1" = build ] && [ "\$MODE" = build ] && exit 1
+if [ "\$2" = -p ] && [ "\$1" = compose ]; then
+  c=\$(grep -c "up -d" "$R/log"); [ "\$MODE" = rollback ] && [ \$c -ge 2 ] && exit 1
+  [ "\$MODE" = down ] && exit 1
+fi; exit 0
 X
 cat > "$R/bin/curl" <<X
 #!/bin/bash
 o=/dev/stdout; for ((i=1;i<=\$#;i++)); do [ "\${!i}" = -o ] && { j=\$((i+1)); o=\${!j}; }; case "\${!i}" in http*) u=\${!i};; esac; done
 case "\$u" in
  *codeload*) [ "\$MODE" = net ] && exit 1; cp "$R/src.tgz" "\$o";;
- https://hainoflow*) [ "\$MODE" = public ] && { echo vieux > "\$o"; exit 0; }; cp "$HERE/index.html" "\$o";;
+ https://hainoflow*) [ "\$MODE" = kill9 ] && { kill -9 \$PPID; exit 1; }; [ "\$MODE" = term ] && { kill -TERM \$PPID; exit 1; }; [ "\$MODE" = public ] || [ "\$MODE" = rollback ] && { echo vieux > "\$o"; exit 0; }; cp "$HERE/index.html" "\$o";;
  *18797/) cp "$HERE/index.html" "\$o";;
  *logo.png) [ "\$MODE" = asset ] && exit 22; exit 0;;
 esac
@@ -35,5 +39,12 @@ reset; run build;   t "construction ratée : site inchangé" '[ $rc = 1 ] && is 
 run ok --retry;     t "--retry relance la version ratée" '[ $rc = 0 ] && is $NEW'
 reset; run asset;   t "image manquante : site inchangé" '[ $rc = 1 ] && is $OLD'
 reset; run public;  t "contrôle public raté : retour arrière" '[ $rc = 1 ] && is $OLD && [ $(grep -c "up -d" $R/log) = 2 ]'
+reset; run term;    t "arrêt demandé en pleine bascule : retour arrière" 'is $OLD && [ ! -e $R/st/bascule ] && [ -e $R/st/echec ]'
+reset; run kill9;   t "coupure brutale : bascule gardée en mémoire" 'is $NEW && [ -e $R/st/bascule ]'
+run ok;             t "  puis réparée au passage suivant" '[ $rc = 0 ] && is $OLD && [ ! -e $R/st/bascule ]'
+: > "$R/log"; run ok; t "  puis version non retentée" '[ $rc = 0 ] && is $OLD && [ ! -s $R/log ]'
+reset; run rollback; t "retour arrière raté : signalé et gardé" '[ $rc = 1 ] && [ -e $R/st/bascule ] && grep -q RATE $R/out && ! grep -q "remis en ligne" $R/out'
+run down;           t "  toujours en panne : on garde" '[ $rc = 1 ] && [ -e $R/st/bascule ]'
+run nogit;          t "  réparé ensuite, même sans GitHub" '[ $rc = 0 ] && is $OLD && [ ! -e $R/st/bascule ]'
 reset; ( flock 8; run ok; t "Cockpit en cours de mise en ligne : attend" '[ $rc = 0 ] && is $OLD && [ ! -s $R/log ]'; exit $n ) 8>"$R/lock" || n=1
 exit $n

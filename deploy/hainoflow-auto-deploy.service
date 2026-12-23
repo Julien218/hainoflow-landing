@@ -7,3 +7,5 @@ Wants=network-online.target
 Type=oneshot
 ExecStart=/usr/local/bin/hainoflow-auto-deploy.sh
 TimeoutStartSec=15min
+TimeoutStopSec=2min
+KillMode=mixed
