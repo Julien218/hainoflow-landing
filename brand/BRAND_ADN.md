@@ -38,7 +38,7 @@ Le pack précise que les versions 2048/4096 sont rééchantillonnées et que le 
 
 Encore manquant : le visuel social `/brand/hainoflow-linkedin.png`. Si un agent en a besoin, il retourne `ASSET_CANONIQUE_MANQUANT`.
 
-Note de déploiement : le `Dockerfile` ne copie que `index.html`. Les fichiers de `brand/assets/` ne sont donc pas encore servis sous `/brand/` par le site.
+Note de déploiement : le `Dockerfile` copie `index.html` et le dossier `site/` (visuels servis sous `/brand/`, manifeste, robots, sitemap). Les masters de `brand/assets/` ne sont pas publiés.
 
 ## Règles de marque
 - HainoFlow n'utilise pas la palette générique JS-Innov.IA comme palette principale.
